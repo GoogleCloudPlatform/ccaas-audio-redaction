@@ -26,6 +26,23 @@ from google.cloud import dataflow_v1beta3
 app = Flask(__name__)
 # ---------------------------------------------
 
+def allowed_source_buckets():
+    """Returns the buckets this service may read from, move, and archive.
+
+    Fails closed: an empty set means every request is rejected.
+    """
+    configured = os.environ.get('ALLOWED_SOURCE_BUCKETS', '')
+    buckets = {b.strip() for b in configured.split(',') if b.strip()}
+    if not buckets and os.environ.get('PROJECT_ID'):
+        buckets = {f"{os.environ['PROJECT_ID']}-raw-audio"}
+    return buckets
+
+def is_safe_object_name(name):
+    return (bool(name.strip())
+            and not name.startswith('/')
+            and '..' not in name.split('/')
+            and not re.search(r'[\x00-\x1f\x7f]', name))
+
 @app.route("/", methods=["POST"])
 def handle_post():
     return index(request)
@@ -80,6 +97,23 @@ def index(request):
     else:
         print(f"URI does not start with gs://: {gcs_uri}")
         return "OK", 200
+
+    # 4. Only act on trusted source buckets and safe object names. The
+    # bucket and name come from the request body, so without this check any
+    # caller could make this service copy into the archive bucket and
+    # rename (delete) objects in any bucket its service account can write.
+    # The archive and Dataflow template buckets are never valid sources.
+    protected_buckets = {
+        os.environ.get('ARCHIVE_BUCKET'),
+        os.environ.get('TEMPLATE_BUCKET', '').removeprefix('gs://').rstrip('/'),
+    }
+    if (bucket_name not in allowed_source_buckets()
+            or bucket_name in protected_buckets):
+        print(f"Rejected: bucket {bucket_name!r} is not an allowed source bucket")
+        return "Forbidden: bucket not allowed", 403
+    if not is_safe_object_name(file_name):
+        print(f"Rejected: unsafe object name {file_name!r}")
+        return "Bad Request: invalid object name", 400
 
     print(f"Targeting: {bucket_name}/{file_name}")
     process_redaction(bucket_name, file_name, file_name)

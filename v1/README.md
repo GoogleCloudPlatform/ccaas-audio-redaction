@@ -177,6 +177,8 @@ cd ..
 *   **Option A (Direct GCS)**: Redacts files *immediately* when uploaded to the bucket. Best for simple pipelines.
 *   **Option B (Insights)**: Redacts files *only* when Conversational Insights processes them. Best for Contact Center integration.
 
+> **Source buckets:** Both triggers only process objects in `${PROJECT_ID}-raw-audio` and reject requests for any other bucket with HTTP 403, which Pub/Sub and Eventarc retry. To redact audio stored elsewhere (for example, the bucket your Insights conversations point to), set `ALLOWED_SOURCE_BUCKETS` to a comma-separated list of bucket names before routing events to the trigger: with Terraform, `-var="allowed_source_buckets=bucket-a,bucket-b"`; with gcloud, gcloud's alternate delimiter is required because the value contains commas, for example `gcloud run services update redactor-insights-trigger --region $REGION --update-env-vars "^;^ALLOWED_SOURCE_BUCKETS=bucket-a,bucket-b"`. A later `gcloud run deploy --set-env-vars` replaces it, so re-run that update after each redeploy. The archive and Dataflow system buckets are never accepted as sources.
+
 ### Option A: Direct GCS Trigger (The "Simple" Path)
 Deploy the service that listens to Google Cloud Storage events.
 
