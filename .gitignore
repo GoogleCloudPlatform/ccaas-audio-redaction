@@ -1,0 +1,8 @@
+# Terraform CLI binaries and archives (install Terraform separately).
+**/terraform/terraform
+**/terraform_*.zip
+
+# Terraform plugin cache and local state.
+**/.terraform/
+*.tfstate
+*.tfstate.*
