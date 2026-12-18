@@ -160,6 +160,10 @@ resource "google_cloud_run_service" "gcs_trigger" {
           name  = "SUBNET"
           value = google_compute_subnetwork.subnet.name
         }
+        env {
+          name  = "ALLOWED_SOURCE_BUCKETS"
+          value = var.allowed_source_buckets
+        }
       }
     }
   }
@@ -210,6 +214,10 @@ resource "google_cloud_run_service" "insights_trigger" {
         env {
           name  = "SUBNET"
           value = google_compute_subnetwork.subnet.name
+        }
+        env {
+          name  = "ALLOWED_SOURCE_BUCKETS"
+          value = var.allowed_source_buckets
         }
       }
     }
