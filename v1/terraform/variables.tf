@@ -36,3 +36,9 @@ variable "deploy_trigger" {
     error_message = "The deploy_trigger value must be 'GCS', 'INSIGHTS', or 'NONE'."
   }
 }
+
+variable "allowed_source_buckets" {
+  description = "Comma-separated buckets the triggers may archive and redact from. Empty means only the \"<project_id>-raw-audio\" bucket."
+  type        = string
+  default     = ""
+}

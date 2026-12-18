@@ -134,6 +134,9 @@ gcloud dataflow flex-template build gs://$DATAFLOW_BUCKET/templates/redactor.jso
 
 cd ..
 6. Deploy Triggers (Cloud Run)
+
+> **Source buckets:** The triggers only process `${PROJECT_ID}-raw-audio` unless `ALLOWED_SOURCE_BUCKETS` is set. See "Source buckets" in the top-level README.
+
 Step 6.1: Deploy the GCS Trigger Service
 Deploy the Python Flask app that listens for GCS events.
 

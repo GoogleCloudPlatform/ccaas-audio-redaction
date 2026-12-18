@@ -102,6 +102,8 @@ terraform apply -var="project_id=$PROJECT_ID" -var="dlp_template_id=$DLP_TEMPLAT
 - To use **Option B (Insights)**: Set `-var="deploy_trigger=INSIGHTS"`
 - To **Pause Pipeline** (Deploys only base infrastructure without triggers): Set `-var="deploy_trigger=NONE"`
 
+> **Source buckets:** The orchestrator only processes objects in `${PROJECT_ID}-raw-audio` and rejects requests for any other bucket with HTTP 403, which Pub/Sub and Eventarc retry. To redact audio stored elsewhere (for example, the bucket your Insights conversations point to), set `ALLOWED_SOURCE_BUCKETS` to a comma-separated list of bucket names before routing events to it: with Terraform, `-var="allowed_source_buckets=bucket-a,bucket-b"`; with gcloud, gcloud's alternate delimiter is required because the value contains commas, for example `gcloud run services update redactor-orchestrator-insights --region $REGION --update-env-vars "^;^ALLOWED_SOURCE_BUCKETS=bucket-a,bucket-b"`. A later `gcloud run deploy --set-env-vars` replaces it, so re-run that update after each redeploy. The archive bucket is never accepted as a source.
+
 ## 6. Manual Deployment (Alternative)
 If you prefer not to use Terraform, you can build and deploy the Cloud Run service manually.
 
